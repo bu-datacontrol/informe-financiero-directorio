@@ -1,0 +1,80 @@
+# Metodología
+
+## 1. Datos de entrada
+
+Hay un CSV por mes y escenario: `EEFF/EEFF_REAL_YYYY-MM.csv` y `EEFF/EEFF_PRESUPUESTO_YYYY-MM.csv`, en formato de exportación ERP.
+
+- **Cabecera de metadatos (5 filas):** empresa, código, escenario, período y moneda.
+- **Tabla:** separada por `;`, en UTF-8 con BOM. Columnas: `Estado financiero; Código cuenta; Cuenta / indicador; Nivel; Tipo de registro; Naturaleza; Grupo; Saldo CLP; Unidad`.
+- **Tres estados:**
+  - EERR, 38 cuentas, con subtotales y KPIs informados por el ERP;
+  - Balance, 46 cuentas;
+  - Flujo de Caja, 18 cuentas, por método indirecto desde el NOPAT.
+- **Signos:** los costos, gastos y egresos de caja vienen en negativo. Por eso, en EERR y Flujo, "más alto" siempre significa "mejor".
+
+El lector también acepta CSV guardados desde Excel, que traen una fila extra de `;;;;`. Es el caso de `EEFF_REAL_2025-08.csv`. Esas filas se detectan y se informan como aviso, sin abortar.
+
+## 2. Definiciones de KPI
+
+| KPI | Fórmula |
+|---|---|
+| Ventas netas | Cuenta 400000 (ventas por línea − descuentos − devoluciones) |
+| Margen de contribución | Ventas + costos variables (500000). Incluye fletes variables y comisiones |
+| EBITDA | Margen − costos fijos de producción − gastos operacionales |
+| EBIT | EBITDA − depreciación y amortización |
+| Flujo libre de caja | Flujo operacional + flujo de inversión |
+| DSO | CxC promedio ÷ ventas del mes × 30 |
+| DIO | Inventario promedio ÷ costo variable del mes × 30 |
+| DPO | CxP promedio ÷ costo variable del mes × 30 |
+| Ciclo de conversión de efectivo | DIO + DSO − DPO |
+
+- **Promedios:** se calculan como (saldo del mes + saldo del mes anterior) ÷ 2. Si no hay mes anterior, se usa el saldo del mes.
+- **Base de 30 días:** se usa un mes comercial, coherente con flujos mensuales.
+- **Base de DIO y DPO:** se usa el costo variable como aproximación del costo de ventas y de las compras, porque el plan de cuentas no separa compras.
+
+## 3. Comparaciones
+
+Hay tres vistas por período:
+- Real vs Presupuesto del mismo mes;
+- Real vs Real del mes anterior;
+- Real vs Real del mismo mes del año anterior.
+
+Si falta un comparativo, la vista muestra "Sin datos". El valor nunca se imputa.
+
+**Top 5 desviaciones:** las 5 partidas con mayor desviación absoluta en CLP. Se excluyen los subtotales de resultado (Margen, EBITDA, EBIT, Resultado financiero, Utilidad) porque son el efecto y ya están en las tarjetas. La tabla muestra las partidas que lo explican.
+
+**Semáforo:**
+- *Tarjetas y top 5:* el color depende de si la variación es favorable para el negocio. Por ejemplo, más inventario es rojo y más cuentas por pagar es verde.
+- *Detalle de EERR y Flujo:* el signo ya incorpora la naturaleza de la cuenta, así que verde significa que mejora el resultado o la caja.
+- *Detalle de Balance:* la variación se muestra sin semáforo. Un aumento de un activo o pasivo no es bueno ni malo por sí mismo.
+- *Amarillo:* indica una variación menor a 1 %.
+
+## 4. Controles de calidad
+
+| Control | Dónde | Tolerancia |
+|---|---|---|
+| Totales = suma de componentes (EERR y Balance) | `procesar_datos.py` | ±5 CLP |
+| Activo = Pasivo + Patrimonio; control 999999 = 0 | `procesar_datos.py` | ±5 CLP |
+| Caja del flujo = Caja del balance (mismo mes) | `procesar_datos.py` | ±5 CLP |
+| Saldo inicial de caja = Caja del mes anterior | `procesar_datos.py` | ±5 CLP |
+| JSON vs CSV, cada KPI de cada comparación | `agente/verificar_informe.py json` | ±1 CLP / ±0,001 / ±0,5 días |
+| HTML: 7 tarjetas, selectores, 1 vista y 1 PDF por período | `agente/verificar_informe.py html` | exacto |
+
+La tolerancia de ±5 CLP en las cuadraturas se debe a que cada cuenta del CSV viene redondeada a peso entero. Por eso un total puede diferir en 1 a 3 CLP de la suma de sus partes.
+
+## 5. Convenciones de los datos sintéticos
+
+- **Resultado del ejercicio:** el balance informa en "Resultado del ejercicio" la utilidad del mes. Al mes siguiente, esa utilidad pasa a "Resultados acumulados". Es un cierre mensual simplificado.
+- **Período cubierto:** va de oct-2024 a sep-2026, con 24 meses × 2 escenarios = 48 archivos.
+
+## 6. Cambios respecto de la versión original del agente
+
+1. **Formato de negativos:** ahora se muestra `−$214.983.841`, antes `$-214.983.841`.
+2. **Top 5:** ahora lista solo partidas explicativas y ya no mezcla subtotales.
+3. **Tarjeta de flujo libre:** el desglose operacional e inversión ahora está en millones (MM$). Antes la etiqueta decía "mm CLP", pero mostraba pesos.
+4. **Etiquetas del margen en el gráfico:** ahora tienen fondo blanco y se leen sobre las barras.
+5. **Semáforo del Balance:** el detalle del Balance ahora va sin semáforo. Antes coloreaba según el signo y contradecía al top 5; por ejemplo, el inventario salía rojo en el top 5 y verde en el detalle.
+6. **Nuevo control de continuidad de caja entre meses.** Detectó que oct-2026 y nov-2026, y los meses posteriores de una extensión, se habían generado escalando el mes anterior: todas las cuentas variaban exactamente igual, por ejemplo +0,69 %, y el saldo inicial no calzaba con la caja previa. Esos meses se excluyeron del repositorio. El informe cierra en sep-2026.
+7. **Tolerancia de cuadratura:** subió de ±1 a ±5 CLP por el redondeo de la fuente, lo que está documentado arriba.
+8. **Rotulado:** la empresa ahora se identifica como ficticia, con datos sintéticos, en el HTML y en el PDF.
+9. **Ejecución:** `run_pipeline.py` ejecuta los 5 pasos en cualquier sistema operativo y publica `index.html`.

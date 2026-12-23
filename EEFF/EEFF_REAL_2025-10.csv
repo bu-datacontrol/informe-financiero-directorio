@@ -1,0 +1,113 @@
+﻿Empresa;Comercial Andina del Pacífico SpA
+Código empresa;CAP01
+Escenario;Real
+Periodo;2025-10
+Moneda;CLP
+
+Estado financiero;Código cuenta;Cuenta / indicador;Nivel;Tipo de registro;Naturaleza;Grupo;Saldo CLP;Unidad
+EERR;411000;Ventas línea A;Subcuenta;Detalle;Acreedora;Ingresos;167720896;CLP
+EERR;412000;Ventas línea B;Subcuenta;Detalle;Acreedora;Ingresos;113675034;CLP
+EERR;413000;Ventas línea C;Subcuenta;Detalle;Acreedora;Ingresos;79270835;CLP
+EERR;414000;Otros ingresos operacionales;Subcuenta;Detalle;Acreedora;Ingresos;2885334;CLP
+EERR;419100;Descuentos comerciales;Subcuenta;Detalle;Deudora;Ingresos;-7213335;CLP
+EERR;419200;Devoluciones y notas de crédito;Subcuenta;Detalle;Deudora;Ingresos;-3246001;CLP
+EERR;400000;INGRESOS NETOS;Total;Total;Indicador;Ingresos;353092763;CLP
+EERR;511000;Costo variable línea A;Subcuenta;Detalle;Deudora;Costos variables;-89730679;CLP
+EERR;512000;Costo variable línea B;Subcuenta;Detalle;Deudora;Costos variables;-64226394;CLP
+EERR;513000;Costo variable línea C;Subcuenta;Detalle;Deudora;Costos variables;-39635418;CLP
+EERR;514000;Fletes variables de venta;Subcuenta;Detalle;Deudora;Costos variables;-6492002;CLP
+EERR;515000;Comisiones comerciales;Subcuenta;Detalle;Deudora;Costos variables;-4328001;CLP
+EERR;500000;TOTAL COSTOS VARIABLES;Subtotal;Subtotal;Deudora;Costos variables;-204412494;CLP
+EERR;519999;MARGEN DE CONTRIBUCIÓN;KPI;KPI;Indicador;Rentabilidad;148680269;CLP
+EERR;521000;Remuneraciones producción;Subcuenta;Detalle;Deudora;Costos fijos;-19021200;CLP
+EERR;522000;Mantención de planta;Subcuenta;Detalle;Deudora;Costos fijos;-6225120;CLP
+EERR;523000;Servicios básicos planta;Subcuenta;Detalle;Deudora;Costos fijos;-5187600;CLP
+EERR;524000;Arriendo de planta;Subcuenta;Detalle;Deudora;Costos fijos;-4150080;CLP
+EERR;520000;TOTAL COSTOS FIJOS DE PRODUCCIÓN;Subtotal;Subtotal;Deudora;Costos fijos;-34584000;CLP
+EERR;531000;Remuneraciones administración;Subcuenta;Detalle;Deudora;Gastos operacionales;-23056000;CLP
+EERR;532000;Gastos comerciales y marketing;Subcuenta;Detalle;Deudora;Gastos operacionales;-11679697;CLP
+EERR;533000;Logística y bodegaje fijo;Subcuenta;Detalle;Deudora;Gastos operacionales;-8908000;CLP
+EERR;534000;Tecnología y sistemas;Subcuenta;Detalle;Deudora;Gastos operacionales;-4401600;CLP
+EERR;535000;Honorarios profesionales;Subcuenta;Detalle;Deudora;Gastos operacionales;-3278130;CLP
+EERR;536000;Arriendos administrativos;Subcuenta;Detalle;Deudora;Gastos operacionales;-4716000;CLP
+EERR;537000;Servicios generales y otros;Subcuenta;Detalle;Deudora;Gastos operacionales;-3353600;CLP
+EERR;530000;TOTAL GASTOS OPERACIONALES;Subtotal;Subtotal;Deudora;Gastos operacionales;-59393027;CLP
+EERR;539999;EBITDA;KPI;KPI;Indicador;Rentabilidad;54703242;CLP
+EERR;541000;Depreciación PPE;Subcuenta;Detalle;Deudora;Depreciación;-18000000;CLP
+EERR;542000;Amortización intangibles;Subcuenta;Detalle;Deudora;Depreciación;-1200000;CLP
+EERR;540000;TOTAL DEPRECIACIÓN Y AMORTIZACIÓN;Subtotal;Subtotal;Deudora;Depreciación;-19200000;CLP
+EERR;549999;EBIT;KPI;KPI;Indicador;Rentabilidad;35503242;CLP
+EERR;551000;Gastos por intereses;Subcuenta;Detalle;Deudora;Resultado financiero;-4700800;CLP
+EERR;552000;Ingresos financieros;Subcuenta;Detalle;Acreedora;Resultado financiero;650000;CLP
+EERR;550000;RESULTADO FINANCIERO NETO;Subtotal;Subtotal;Deudora/Acreedora;Resultado financiero;-4050800;CLP
+EERR;559999;EBT / RESULTADO ANTES DE IMPUESTOS;KPI;KPI;Indicador;Rentabilidad;31452442;CLP
+EERR;560000;Impuesto a la renta;Subcuenta;Detalle;Deudora;Impuestos;-8492159;CLP
+EERR;569999;NET PROFIT / UTILIDAD NETA;KPI;KPI;Indicador;Rentabilidad;22960282;CLP
+EERR;571000;Margen de contribución %;KPI;KPI;Indicador;Rentabilidad;0.42108;%
+EERR;572000;Margen EBITDA %;KPI;KPI;Indicador;Rentabilidad;0.154926;%
+EERR;573000;Margen EBIT %;KPI;KPI;Indicador;Rentabilidad;0.100549;%
+EERR;574000;Margen neto %;KPI;KPI;Indicador;Rentabilidad;0.065026;%
+Balance;111000;Caja y bancos;Subcuenta;Detalle;Deudora;Balance;591140771;CLP
+Balance;112000;Depósitos a plazo CP;Subcuenta;Detalle;Deudora;Balance;0;CLP
+Balance;113100;Clientes nacionales;Subcuenta;Detalle;Deudora;Balance;311427817;CLP
+Balance;113200;Clientes relacionados y otros;Subcuenta;Detalle;Deudora;Balance;6355670;CLP
+Balance;113900;Deterioro acumulado clientes;Subcuenta;Detalle;Acreedora;Balance;-5720103;CLP
+Balance;114100;Materias primas;Subcuenta;Detalle;Deudora;Balance;52037662;CLP
+Balance;114200;Productos en proceso;Subcuenta;Detalle;Deudora;Balance;23850595;CLP
+Balance;114300;Productos terminados y mercadería;Subcuenta;Detalle;Deudora;Balance;140935333;CLP
+Balance;114900;Provisión por obsolescencia inventarios;Subcuenta;Detalle;Acreedora;Balance;-2601883;CLP
+Balance;115100;IVA crédito fiscal y otros impuestos recuperables;Subcuenta;Detalle;Deudora;Balance;8262371;CLP
+Balance;115200;Pagos anticipados;Subcuenta;Detalle;Deudora;Balance;3972294;CLP
+Balance;115300;Otros deudores corrientes;Subcuenta;Detalle;Deudora;Balance;3654510;CLP
+Balance;100000;TOTAL ACTIVO CORRIENTE;Total;Total;Deudora;Balance;1133315036;CLP
+Balance;121100;Terrenos;Subcuenta;Detalle;Deudora;Balance;90000000;CLP
+Balance;121200;Edificios e instalaciones;Subcuenta;Detalle;Deudora;Balance;280000000;CLP
+Balance;121300;Maquinaria y equipos;Subcuenta;Detalle;Deudora;Balance;200360000;CLP
+Balance;121400;Muebles y equipos computacionales;Subcuenta;Detalle;Deudora;Balance;22000000;CLP
+Balance;121900;Depreciación acumulada PPE;Subcuenta;Detalle;Acreedora;Balance;-349000000;CLP
+Balance;122100;Software y licencias;Subcuenta;Detalle;Deudora;Balance;28712000;CLP
+Balance;122900;Amortización acumulada intangibles;Subcuenta;Detalle;Acreedora;Balance;-19600000;CLP
+Balance;123100;Activos por impuestos diferidos;Subcuenta;Detalle;Deudora;Balance;5000000;CLP
+Balance;123200;Otros activos de largo plazo;Subcuenta;Detalle;Deudora;Balance;13000000;CLP
+Balance;120000;TOTAL ACTIVO NO CORRIENTE;Total;Total;Deudora;Balance;270472000;CLP
+Balance;199999;TOTAL ACTIVO;Total;Total;Deudora;Balance;1403787036;CLP
+Balance;211000;Proveedores nacionales;Subcuenta;Detalle;Acreedora;Balance;93621329;CLP
+Balance;212000;Proveedores extranjeros;Subcuenta;Detalle;Acreedora;Balance;26406016;CLP
+Balance;213000;Acreedores y servicios por pagar;Subcuenta;Detalle;Acreedora;Balance;8827319;CLP
+Balance;214000;Remuneraciones y beneficios por pagar;Subcuenta;Detalle;Acreedora;Balance;6355670;CLP
+Balance;215000;Impuestos por pagar;Subcuenta;Detalle;Acreedora;Balance;2123040;CLP
+Balance;216000;IVA débito fiscal neto y otros impuestos;Subcuenta;Detalle;Acreedora;Balance;4237113;CLP
+Balance;217000;Provisiones corrientes;Subcuenta;Detalle;Acreedora;Balance;2824742;CLP
+Balance;218000;Deuda financiera corriente;Subcuenta;Detalle;Acreedora;Balance;18000000;CLP
+Balance;219000;Otros pasivos corrientes;Subcuenta;Detalle;Acreedora;Balance;14472320;CLP
+Balance;200000;TOTAL PASIVO CORRIENTE;Total;Total;Acreedora;Balance;176867548;CLP
+Balance;310000;Deuda financiera no corriente;Subcuenta;Detalle;Acreedora;Balance;146850000;CLP
+Balance;311000;Pasivos por arrendamientos no corrientes;Subcuenta;Detalle;Acreedora;Balance;12000000;CLP
+Balance;312000;Otros pasivos de largo plazo;Subcuenta;Detalle;Acreedora;Balance;3000000;CLP
+Balance;300000;TOTAL PASIVO NO CORRIENTE;Total;Total;Acreedora;Balance;161850000;CLP
+Balance;299999;TOTAL PASIVO;Total;Total;Acreedora;Balance;338717548;CLP
+Balance;410000;Capital social;Subcuenta;Detalle;Acreedora;Balance;500000000;CLP
+Balance;411000;Reservas;Subcuenta;Detalle;Acreedora;Balance;167133477;CLP
+Balance;412000;Resultados acumulados;Subcuenta;Detalle;Acreedora;Balance;374975728;CLP
+Balance;413000;Resultado del ejercicio;Subcuenta;Detalle;Acreedora;Balance;22960282;CLP
+Balance;399999;TOTAL PATRIMONIO;Total;Total;Acreedora;Balance;1065069488;CLP
+Balance;499999;TOTAL PASIVO + PATRIMONIO;Total;Total;Acreedora;Balance;1403787036;CLP
+Balance;999999;CONTROL DE CUADRATURA (debe ser 0);Total;Total;Deudora;Balance;0;CLP
+Flujo de Caja;600000;EBIT;Subcuenta;Detalle;Indicador;Flujo de Caja;35503242;CLP
+Flujo de Caja;601000;Impuesto operativo sobre EBIT;Subcuenta;Detalle;Indicador;Flujo de Caja;-9585875;CLP
+Flujo de Caja;609999;NOPAT;KPI;KPI;Indicador;Flujo de Caja;25917366;CLP
+Flujo de Caja;610000;Depreciación y amortización;Subcuenta;Detalle;Indicador;Flujo de Caja;19200000;CLP
+Flujo de Caja;611000;Variación de cuentas por cobrar;Subcuenta;Detalle;Indicador;Flujo de Caja;4769997;CLP
+Flujo de Caja;612000;Variación de inventarios;Subcuenta;Detalle;Indicador;Flujo de Caja;3418241;CLP
+Flujo de Caja;613000;Variación de cuentas por pagar;Subcuenta;Detalle;Indicador;Flujo de Caja;-1915223;CLP
+Flujo de Caja;614000;Variación de otros activos/pasivos operacionales;Subcuenta;Detalle;Indicador;Flujo de Caja;-215886;CLP
+Flujo de Caja;619999;FLUJO OPERACIONAL;KPI;KPI;Indicador;Flujo de Caja;51174495;CLP
+Flujo de Caja;620000;Compras de PPE;Subcuenta;Detalle;Indicador;Flujo de Caja;-13440000;CLP
+Flujo de Caja;621000;Compras de intangibles;Subcuenta;Detalle;Indicador;Flujo de Caja;-848000;CLP
+Flujo de Caja;629999;FLUJO DE INVERSIÓN;KPI;KPI;Indicador;Flujo de Caja;-14288000;CLP
+Flujo de Caja;630000;Nuevos préstamos / (amortizaciones);Subcuenta;Detalle;Indicador;Flujo de Caja;2000000;CLP
+Flujo de Caja;631000;Aportes de capital / (distribuciones);Subcuenta;Detalle;Indicador;Flujo de Caja;0;CLP
+Flujo de Caja;639999;FLUJO DE FINANCIAMIENTO;KPI;KPI;Indicador;Flujo de Caja;2000000;CLP
+Flujo de Caja;649999;VARIACIÓN NETA DE EFECTIVO;KPI;KPI;Indicador;Flujo de Caja;38886495;CLP
+Flujo de Caja;650000;Saldo inicial de efectivo;Subcuenta;Detalle;Indicador;Flujo de Caja;552254276;CLP
+Flujo de Caja;659999;SALDO FINAL DE EFECTIVO;KPI;KPI;Indicador;Flujo de Caja;591140771;CLP
