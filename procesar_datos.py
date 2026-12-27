@@ -95,8 +95,8 @@ PATRON_ARCHIVO = re.compile(r"^EEFF_(REAL|PRESUPUESTO)_(\d{4}-\d{2})\.csv$")
 # Umbrales de las alertas (ajustables por Gerencia).
 UMBRAL_RAZON_CRITICA = 1.00   # razon corriente
 UMBRAL_RAZON_ALERTA = 1.20
-UMBRAL_CAJA_CXP_CRITICO = 0.50  # caja / cuentas por pagar
-UMBRAL_CAJA_CXP_ALERTA = 1.00
+UMBRAL_CAJA_CXP_CRITICO = 0.30  # caja / cuentas por pagar
+UMBRAL_CAJA_CXP_ALERTA = 0.50
 
 UMBRAL_DESV_VENTAS = -5.0     # % vs presupuesto
 UMBRAL_DESV_EBITDA = -10.0

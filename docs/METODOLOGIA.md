@@ -9,7 +9,7 @@ Hay un CSV por mes y escenario: `EEFF/EEFF_REAL_YYYY-MM.csv` y `EEFF/EEFF_PRESUP
 - **Tres estados:**
   - EERR, 38 cuentas, con subtotales y KPIs informados por el ERP;
   - Balance, 46 cuentas;
-  - Flujo de Caja, 18 cuentas, por método indirecto desde el NOPAT.
+  - Flujo de Caja, 19 cuentas, por método indirecto desde el NOPAT.
 - **Signos:** los costos, gastos y egresos de caja vienen en negativo. Por eso, en EERR y Flujo, "más alto" siempre significa "mejor".
 
 El lector también acepta CSV guardados desde Excel, que traen una fila extra de `;;;;`. Es el caso de `EEFF_REAL_2025-08.csv`. Esas filas se detectan y se informan como aviso, sin abortar.
@@ -66,6 +66,8 @@ La tolerancia de ±5 CLP en las cuadraturas se debe a que cada cuenta del CSV vi
 ## 5. Convenciones de los datos sintéticos
 
 - **Resultado del ejercicio:** el balance informa en "Resultado del ejercicio" la utilidad del mes. Al mes siguiente, esa utilidad pasa a "Resultados acumulados". Es un cierre mensual simplificado.
+- **Balance:** proveedores se paga en torno a 45 días, los dividendos se reparten en noviembre y mayo, la inversión supera la depreciación y el costo de la deuda es de 0,85 % mensual. Son supuestos de la simulación, no datos de mercado.
+- **Deterioro del capital de trabajo:** desde oct-2025, los días de cobro y de inventario reales suben de forma gradual respecto del presupuesto. Es intencional, para que el informe tenga algo que detectar.
 - **Período cubierto:** va de oct-2024 a sep-2026, con 24 meses × 2 escenarios = 48 archivos.
 
 ## 6. Cambios respecto de la versión original del agente
@@ -77,7 +79,9 @@ La tolerancia de ±5 CLP en las cuadraturas se debe a que cada cuenta del CSV vi
 5. **Semáforo del Balance:** el detalle del Balance ahora va sin semáforo. Antes coloreaba según el signo y contradecía al top 5; por ejemplo, el inventario salía rojo en el top 5 y verde en el detalle.
 6. **Nuevo control de continuidad de caja entre meses.** Detectó que oct-2026 y nov-2026, y los meses posteriores de una extensión, se habían generado escalando el mes anterior: todas las cuentas variaban exactamente igual, por ejemplo +0,69 %, y el saldo inicial no calzaba con la caja previa. Esos meses se excluyeron del repositorio. El informe cierra en sep-2026.
 7. **Tolerancia de cuadratura:** subió de ±1 a ±5 CLP por el redondeo de la fuente, lo que está documentado arriba.
-8. **Rotulado:** la empresa ahora se identifica como ficticia, con datos sintéticos, en el HTML y en el PDF.
+8. **Balance y flujo rehechos.** La versión anterior acumulaba caja sin límite: $942,7 MM y una razón corriente de 8,1x en sep-2026. Se simularon de nuevo el Balance y el Flujo de Caja; el Estado de Resultados no cambió. Se agregó la cuenta 632000 (intereses netos de impuesto) y la variación de Acreedores pasó al flujo operacional.
+9. **Umbral de caja sobre cuentas por pagar:** la alerta bajó de 1,00x a 0,50x y el nivel crítico de 0,50x a 0,30x. Exigir caja para cubrir todas las cuentas por pagar daba una alerta permanente.
+10. **Rotulado:** la empresa ahora se identifica como ficticia, con datos sintéticos, en el HTML y en el PDF.
 9. **Ejecución:** `run_pipeline.py` ejecuta los 5 pasos en cualquier sistema operativo y publica `index.html`.
 
 ## 7. Tablero interactivo
@@ -86,7 +90,7 @@ La tolerancia de ±5 CLP en las cuadraturas se debe a que cada cuenta del CSV vi
 
 **Flujo de caja.** Flujo operativo = NOPAT + depreciación ± variación de NOF. Los intereses van en financiamiento, netos de impuesto, porque el NOPAT ya cargó el impuesto completo sobre el EBIT.
 
-**Diferencia conocida con el ERP.** El flujo operacional que informa el ERP, y que usa el PDF, no incluye la variación de la cuenta 213000 (Acreedores y servicios por pagar): queda dentro del financiamiento. El tablero la clasifica como operación. La diferencia llega como máximo a $612.470 en un mes (mar-2026). La variación total de caja es la misma.
+**Conciliación con el ERP.** El flujo que calcula el tablero desde el Balance coincide línea por línea con el que informa el ERP y usa el PDF. Los intereses van en la cuenta 632000 del flujo, dentro del financiamiento.
 
 **Insights.** Comparan los últimos 3 meses, o solo el mes, contra el presupuesto y, si falta, contra el año anterior. La diferencia de EBITDA se separa en volumen de venta, costo variable sobre venta, costos fijos de producción y gastos operacionales. Las partes suman la diferencia total. Los impactos son estimaciones antes de impuesto.
 

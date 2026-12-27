@@ -46,16 +46,15 @@ EEFF/*.csv  →  validación y KPIs  →  QC  →  HTML + PDF  →  QC final
 | Ventas | $376,9 MM | **+1,3 %** |
 | Margen de contribución | $158,5 MM (42,0 %) | −2,5 % (−1,64 pp) |
 | EBITDA | $60,3 MM (16,0 %) | −7,4 % |
-| Caja y bancos | $942,7 MM | −13,0 % |
-| Flujo libre de caja | $28,1 MM | −38,3 % |
+| Caja y bancos | $217,5 MM | −15,5 % |
+| Flujo libre de caja | $22,5 MM | −32,2 % |
 
 **Lectura para el Directorio:** la empresa vende más de lo presupuestado, pero gana menos y genera menos caja.
 
 - **El costo variable creció más que las ventas.** El costo variable quedó 4,2 % sobre el presupuesto y las ventas solo 1,3 % sobre él, así que el margen de contribución perdió 1,6 pp.
-- **El capital de trabajo explica el flujo libre.** El presupuesto suponía liberar $11,4 MM entre cuentas por cobrar e inventario. En la realidad se consumieron $7,3 MM, una diferencia de $18,7 MM, mayor que toda la brecha del flujo libre ($17,5 MM).
-- **La brecha de caja se acumula hace 24 meses.** El flujo operacional quedó bajo el presupuesto en 18 de los 24 meses: la caja partió $2,5 MM bajo el plan en oct-2024 y llega a $140,8 MM bajo él en sep-2026. Es un problema estructural, no del mes.
-- **La liquidez no está en riesgo.** La razón corriente es 8,1x. Lo que se pierde es rentabilidad del capital, no solvencia.
-- **Hay caja sin destino definido.** Los $942,7 MM equivalen a 2,5 meses de venta y superan toda la deuda financiera ($160,3 MM, más $12 MM de arrendamientos). El Directorio debería fijar una caja mínima y decidir el uso del excedente.
+- **Se cobra más lento y se acumula inventario.** Los días de cobro son 30,0 contra 26,8 presupuestados, y los de inventario 34,6 contra 31,7. Volver a esos días liberaría cerca de $62 MM, por una sola vez.
+- **La operación genera menos caja que el plan en 20 de los 24 meses.** La diferencia acumulada es de $209,6 MM. La caja quedó solo $39,9 MM bajo el plan porque se invirtieron $65,7 MM menos y se repartieron $104,0 MM menos en dividendos. El ajuste lo absorbieron la inversión y los accionistas, no la operación.
+- **La liquidez es adecuada.** La razón corriente es 1,92x. Lo que hay que cuidar es su composición: sube porque crecen las cuentas por cobrar y el inventario.
 
 ![Flujo de caja](docs/img/06_flujo_caja.png)
 
