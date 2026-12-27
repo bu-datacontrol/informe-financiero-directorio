@@ -4,8 +4,6 @@
 
 🔗 **[Ver el tablero con datos de ejemplo](https://bu-datacontrol.github.io/informe-financiero-directorio/#ejemplo)** — un solo archivo HTML, sin servidor ni librerías externas.
 
-🧪 **[Probarlo desde cero](https://bu-datacontrol.github.io/informe-financiero-directorio/)** — abre vacío y se llena al subir los CSV de la carpeta [`EEFF/`](EEFF).
-
 > Empresa ficticia (*Comercial Andina del Pacífico SpA*) y datos **100 % sintéticos**. 24 cierres mensuales (oct-2024 → sep-2026), Real y Presupuesto, en formato de exportación ERP (CSV `;`, plan de cuentas de 6 dígitos).
 
 ![Insights y recomendaciones](docs/img/05_insights.png)
