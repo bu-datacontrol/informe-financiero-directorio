@@ -2,7 +2,7 @@
 
 **Pipeline en Python que toma los EEFF mensuales (Real y Presupuesto), valida su cuadratura y genera el informe de Directorio: un tablero interactivo de 9 hojas, con insights y recomendaciones, y un PDF de gerencia por período.**
 
-🔗 **[Ver el tablero con datos de ejemplo](https://bu-datacontrol.github.io/informe-financiero-directorio/#ejemplo)** — un solo archivo HTML, sin servidor ni librerías externas.
+### ▶️ [Ver tablero en vivo](https://bu-datacontrol.github.io/informe-financiero-directorio/#ejemplo)
 
 > Empresa ficticia (*Comercial Andina del Pacífico SpA*) y datos **100 % sintéticos**. 24 cierres mensuales (oct-2024 → sep-2026), Real y Presupuesto, en formato de exportación ERP (CSV `;`, plan de cuentas de 6 dígitos).
 
