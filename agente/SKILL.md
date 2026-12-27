@@ -1,6 +1,6 @@
 ---
 name: analista-financiero-corporativo
-description: Automatiza el análisis financiero mensual; detecta el período más reciente en EEFF/, calcula los KPIs del cierre con procesar_datos.py, verifica el JSON y genera informes/informe_final.html con los PDF por período incrustados para descarga directa. Úsala cuando pidan el informe mensual de directorio, los KPIs del mes o procesar un nuevo cierre de EEFF.
+description: Automatiza el análisis financiero mensual; detecta el período más reciente en EEFF/, calcula los KPIs del cierre con procesar_datos.py, verifica el JSON y genera informes/informe_final.html (tablero de 9 hojas) y un PDF por período. Úsala cuando pidan el informe mensual de directorio, los KPIs del mes o procesar un nuevo cierre de EEFF.
 ---
 
 # Análisis financiero mensual
@@ -34,7 +34,7 @@ Todos los comandos se ejecutan desde la raíz del proyecto (la carpeta que conti
    python generar_html.py
    Move-Item -Force .\informe_final.html .\informes\informe_final.html
    ```
-   Salida: `informes/informe_final.html` (7 tarjetas KPI: Ventas, Margen, EBITDA, EBIT, Caja, Flujo Libre de Caja y Ciclo de Conversión de Efectivo; sin NOF) y un PDF ReportLab por período en `informes/informe_directorio_YYYY-MM.pdf`, incrustado en base64 en el HTML. El botón "Descargar Informe PDF (Gerencia)" descarga el PDF del período seleccionado directo, sin abrir el diálogo de impresión.
+   Salida: `informes/informe_final.html` (tablero de 9 hojas, armado desde `plantilla_tablero.html`) y un PDF ReportLab por período en `informes/informe_directorio_YYYY-MM.pdf`. El botón «PDF de …» del tablero descarga el del período seleccionado.
 5. **QC final del informe**:
    `python agente/verificar_informe.py html --periodo YYYY-MM --json EEFF/datos_procesados.json --html informes/informe_final.html --pdf-dir informes`
    Exit ≠ 0 ⇒ no entregues el informe; reporta el error.
@@ -46,7 +46,7 @@ Todos los comandos se ejecutan desde la raíz del proyecto (la carpeta que conti
 - Si el REAL o el PRESUPUESTO del `PERIODO` falta o está vacío, el paso 1 falla: aborta sin escribir JSON ni HTML. Nunca imputes ni inventes datos.
 - No ejecutes `generar_html.py` si el QC del JSON no da exit 0; `meta.periodo_actual` distinto del `PERIODO` ⇒ aborta.
 - Si faltan los comparativos −1 mes o −12 meses, sigue solo con lo disponible: la pestaña afectada muestra "Sin datos" y tú lo reportas. No fabriques comparativos.
-- Nunca edites `EEFF/*.csv`, `procesar_datos.py`, `generar_html.py`, `generar_pdf.py` ni `comun.py`; solo ejecuta scripts y escribe/mueve sus salidas.
+- Nunca edites `EEFF/*.csv`, `procesar_datos.py`, `generar_html.py`, `plantilla_tablero.html`, `generar_pdf.py` ni `comun.py`; solo ejecuta scripts y escribe/mueve sus salidas.
 - Entrega solo si el QC final da exit 0 e `informes/` contiene `informes/informe_final.html` más un `informe_directorio_YYYY-MM.pdf` por período. Si algo falla, reporta sin presentar un informe parcial.
 
 ## Recursos
@@ -57,5 +57,5 @@ Todos los comandos se ejecutan desde la raíz del proyecto (la carpeta que conti
 
 - Paso 1 imprime `PERIODO=YYYY-MM` y termina con exit 0.
 - Paso 3 imprime `[OK]` y confirma "7 KPIs por comparación (incluye Flujo Libre de Caja y CCE)" y "cruce numérico ≤ ±1 CLP / ±0,001 / ±0,5 días".
-- `informes/informe_final.html` pesa más de 1 MB, contiene `id="vista-<PERIODO>"`, las 7 tarjetas KPI (incluye Flujo Libre de Caja y CCE), los selectores de año/mes, los botones de descarga y el bloque `pdfs-json` con los PDF incrustados.
-- `informes/` contiene `informe_final.html` y un `informe_directorio_YYYY-MM.pdf` por período; "Descargar Informe PDF (Gerencia)" baja el PDF del período sin abrir impresión.
+- Paso 5 imprime `[OK] Tablero verificado` y confirma que los 11 subtotales por mes y escenario son iguales a los del ERP.
+- `informes/` contiene `informe_final.html` y un `informe_directorio_YYYY-MM.pdf` por período.

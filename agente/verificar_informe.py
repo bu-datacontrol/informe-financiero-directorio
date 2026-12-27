@@ -96,7 +96,7 @@ CODIGOS_CXP = ("211000", "212000")
 TOLERANCIA_CLP = 1.0
 TOLERANCIA_RATIO = 0.001
 TOLERANCIA_DIAS = 0.5
-TAMANO_MINIMO_HTML = 1_000_000
+TAMANO_MINIMO_HTML = 100_000  # bytes
 TAMANO_MINIMO_PDF = 10_000
 
 
@@ -495,6 +495,52 @@ def verificar_json(args: argparse.Namespace) -> int:
 # Subcomando: html
 # ---------------------------------------------------------------------------
 
+MARCA_DATOS = "/*DATOS*/"
+# Total que informa el ERP -> rubros del tablero que lo componen y su signo.
+_ORDEN_EERR = ("Ingresos", "Costos variables", "Costos fijos y gastos operacionales",
+               "Depreciación", "Resultado financiero", "Impuestos")
+TOTALES_EERR = {"400000": 1, "519999": 2, "539999": 3, "549999": 4, "559999": 5, "569999": 6}
+TOTALES_BALANCE = {
+    "100000": ("Activo Corriente",),
+    "120000": ("Activo No Corriente",),
+    "200000": ("Pasivo Corriente",),
+    "300000": ("Pasivo No Corriente",),
+    "399999": ("Patrimonio",),
+}
+TOLERANCIA_SUBTOTAL = 5.0
+
+
+def _cruzar_subtotales(incrustado: Dict[str, Any], periodos: List[str],
+                       carpeta: Path) -> None:
+    """Recalcula los subtotales con las cuentas del tablero y exige que sean los del ERP."""
+    ingreso = re.compile(r"^(ventas|ingresos|otros ingresos)", re.IGNORECASE)
+    cuentas = {c["c"]: c for c in incrustado["c"]}
+    for clave, escenario in (("R", "REAL"), ("P", "PRESUPUESTO")):
+        for periodo in periodos:
+            ruta = carpeta / f"EEFF_{escenario}_{periodo}.csv"
+            mes = incrustado["d"][clave].get(periodo)
+            if not ruta.is_file():
+                continue
+            if not mes:
+                raise ErrorQC(f"{escenario} {periodo} no está en el tablero")
+            rubros: Dict[str, float] = {}
+            for codigo, valor in mes.items():
+                cuenta = cuentas[codigo]
+                signo = -1 if codigo[0] == "E" and not ingreso.match(cuenta["n"]) else 1
+                rubros[cuenta["r"]] = rubros.get(cuenta["r"], 0.0) + signo * valor
+            erp: Dict[Any, float] = {}
+            for linea in ruta.read_text(encoding="utf-8-sig").splitlines():
+                campos = linea.split(";")
+                if len(campos) >= 8 and campos[0] in ("EERR", "Balance"):
+                    erp[(campos[0], campos[1])] = float(campos[7])
+            esperados = [("EERR", cod, _ORDEN_EERR[:n]) for cod, n in TOTALES_EERR.items()]
+            esperados += [("Balance", cod, r) for cod, r in TOTALES_BALANCE.items()]
+            for estado, codigo, partes in esperados:
+                _comparar(f"{escenario} {periodo} {estado} {codigo} tablero vs ERP",
+                          sum(rubros.get(p, 0.0) for p in partes),
+                          erp[(estado, codigo)], TOLERANCIA_SUBTOTAL)
+
+
 def _revisar_html(datos: Dict[str, Any], args: argparse.Namespace) -> None:
     ruta = args.html.expanduser().resolve()
     if not ruta.is_file():
@@ -511,23 +557,19 @@ def _revisar_html(datos: Dict[str, Any], args: argparse.Namespace) -> None:
             f"meta.periodo_actual = {meta.get('periodo_actual')!r} "
             f"≠ {args.periodo!r}"
         )
-    if f'id="vista-{args.periodo}"' not in texto:
-        raise ErrorQC(f"falta la vista del período {args.periodo}")
-    if texto.count('<select id="sel-anio"') != 1:
-        raise ErrorQC("falta el selector de año")
-    if texto.count('<select id="sel-mes"') != 1:
-        raise ErrorQC("falta el selector de mes")
-    if texto.count("data-pdf") < 2:
-        raise ErrorQC("faltan los botones de descarga PDF")
-    periodos_html = meta.get("periodos_disponibles") or []
-    if texto.count('class="kpi"') < 7 * (len(periodos_html) - 4):
-        raise ErrorQC(
-            f"tarjetas KPI insuficientes: {texto.count('class=\"kpi\"')}"
-        )
-    for residuo in ("fetch(", "dashboard.html", "datos_procesados.json",
-                    "Cargando datos"):
-        if residuo in texto:
-            raise ErrorQC(f"residuo {residuo!r} en el HTML")
+    if texto.count(MARCA_DATOS) != 1:
+        raise ErrorQC("el tablero no tiene el bloque de datos incrustado")
+    try:
+        incrustado, _ = json.JSONDecoder().raw_decode(texto.split(MARCA_DATOS, 1)[1])
+    except ValueError as error:
+        raise ErrorQC(f"datos incrustados ilegibles ({error})") from error
+    if not incrustado:
+        raise ErrorQC("el tablero está sin datos de ejemplo")
+    for elemento in ('id="up"', "data-ej", "informe_directorio_", "datos simulados"):
+        if elemento not in texto:
+            raise ErrorQC(f"falta {elemento!r} en el tablero")
+    _cruzar_subtotales(incrustado, meta.get("periodos_disponibles") or [],
+                       args.json.expanduser().resolve().parent)
 
     periodos = meta.get("periodos_disponibles") or []
     pdf_dir = args.pdf_dir.expanduser().resolve()
@@ -540,16 +582,6 @@ def _revisar_html(datos: Dict[str, Any], args: argparse.Namespace) -> None:
         if pdf.stat().st_size < TAMANO_MINIMO_PDF:
             raise ErrorQC(f"{pdf.name} parece vacío")
 
-    incrustados = texto.split('id="pdfs-json">', 1)
-    if len(incrustados) != 2:
-        raise ErrorQC("falta el bloque de PDF incrustados (pdfs-json)")
-    payload = incrustados[1].split("</script>", 1)[0]
-    if len(payload) < 1000:
-        raise ErrorQC("los PDF no están incrustados en el HTML")
-    for periodo in periodos:
-        if f'"{periodo}":"' not in payload:
-            raise ErrorQC(f"el PDF de {periodo} no está incrustado en el HTML")
-
 
 def verificar_html(args: argparse.Namespace) -> int:
     try:
@@ -558,8 +590,8 @@ def verificar_html(args: argparse.Namespace) -> int:
     except (ErrorQC, OSError) as error:
         return fallo(str(error))
     periodos = datos["meta"]["periodos_disponibles"]
-    print(f"[OK] HTML verificado: 7 tarjetas KPI, selectores, "
-          f"{len(periodos)} períodos y {len(periodos)} PDF incrustados")
+    print(f"[OK] Tablero verificado: {len(periodos)} períodos, 11 subtotales por mes y "
+          f"escenario iguales a los del ERP, y {len(periodos)} PDF")
     return 0
 
 
@@ -589,7 +621,7 @@ def parsear_argumentos(argv: Optional[List[str]] = None) -> argparse.Namespace:
     p_json.set_defaults(func=verificar_json)
 
     p_html = sub.add_parser(
-        "html", help="Valida informe_final.html, los PDF y su incrustación."
+        "html", help="Valida informe_final.html, sus subtotales contra los CSV y los PDF."
     )
     p_html.add_argument("--periodo", required=True)
     p_html.add_argument("--json", type=Path, required=True)

@@ -34,16 +34,16 @@ El lector también acepta CSV guardados desde Excel, que traen una fila extra de
 
 ## 3. Comparaciones
 
-Hay tres vistas por período:
+Hay tres comparaciones por período, en el PDF y en el tablero:
 - Real vs Presupuesto del mismo mes;
 - Real vs Real del mes anterior;
 - Real vs Real del mismo mes del año anterior.
 
 Si falta un comparativo, la vista muestra "Sin datos". El valor nunca se imputa.
 
-**Top 5 desviaciones:** las 5 partidas con mayor desviación absoluta en CLP. Se excluyen los subtotales de resultado (Margen, EBITDA, EBIT, Resultado financiero, Utilidad) porque son el efecto y ya están en las tarjetas. La tabla muestra las partidas que lo explican.
+**Top 5 desviaciones (PDF):** las 5 partidas con mayor desviación absoluta en CLP. Se excluyen los subtotales de resultado (Margen, EBITDA, EBIT, Resultado financiero, Utilidad) porque son el efecto y ya están en las tarjetas. La tabla muestra las partidas que lo explican.
 
-**Semáforo:**
+**Semáforo (PDF):**
 - *Tarjetas y top 5:* el color depende de si la variación es favorable para el negocio. Por ejemplo, más inventario es rojo y más cuentas por pagar es verde.
 - *Detalle de EERR y Flujo:* el signo ya incorpora la naturaleza de la cuenta, así que verde significa que mejora el resultado o la caja.
 - *Detalle de Balance:* la variación se muestra sin semáforo. Un aumento de un activo o pasivo no es bueno ni malo por sí mismo.
@@ -58,7 +58,8 @@ Si falta un comparativo, la vista muestra "Sin datos". El valor nunca se imputa.
 | Caja del flujo = Caja del balance (mismo mes) | `procesar_datos.py` | ±5 CLP |
 | Saldo inicial de caja = Caja del mes anterior | `procesar_datos.py` | ±5 CLP |
 | JSON vs CSV, cada KPI de cada comparación | `agente/verificar_informe.py json` | ±1 CLP / ±0,001 / ±0,5 días |
-| HTML: 7 tarjetas, selectores, 1 vista y 1 PDF por período | `agente/verificar_informe.py html` | exacto |
+| Tablero: 11 subtotales por mes y escenario iguales a los del ERP | `agente/verificar_informe.py html` | ±5 CLP |
+| Tablero: datos incrustados y 1 PDF por período | `agente/verificar_informe.py html` | exacto |
 
 La tolerancia de ±5 CLP en las cuadraturas se debe a que cada cuenta del CSV viene redondeada a peso entero. Por eso un total puede diferir en 1 a 3 CLP de la suma de sus partes.
 
@@ -78,3 +79,15 @@ La tolerancia de ±5 CLP en las cuadraturas se debe a que cada cuenta del CSV vi
 7. **Tolerancia de cuadratura:** subió de ±1 a ±5 CLP por el redondeo de la fuente, lo que está documentado arriba.
 8. **Rotulado:** la empresa ahora se identifica como ficticia, con datos sintéticos, en el HTML y en el PDF.
 9. **Ejecución:** `run_pipeline.py` ejecuta los 5 pasos en cualquier sistema operativo y publica `index.html`.
+
+## 7. Tablero interactivo
+
+**Cálculo.** El tablero solo recibe cuentas de detalle. Los subtotales, indicadores y el flujo de caja se calculan en el navegador, con las mismas fórmulas de la sección 2 (días sobre saldos promedio, base de 30 días).
+
+**Flujo de caja.** Flujo operativo = NOPAT + depreciación ± variación de NOF. Los intereses van en financiamiento, netos de impuesto, porque el NOPAT ya cargó el impuesto completo sobre el EBIT.
+
+**Diferencia conocida con el ERP.** El flujo operacional que informa el ERP, y que usa el PDF, no incluye la variación de la cuenta 213000 (Acreedores y servicios por pagar): queda dentro del financiamiento. El tablero la clasifica como operación. La diferencia llega como máximo a $612.470 en un mes (mar-2026). La variación total de caja es la misma.
+
+**Insights.** Comparan los últimos 3 meses, o solo el mes, contra el presupuesto y, si falta, contra el año anterior. La diferencia de EBITDA se separa en volumen de venta, costo variable sobre venta, costos fijos de producción y gastos operacionales. Las partes suman la diferencia total. Los impactos son estimaciones antes de impuesto.
+
+**Carga de archivos.** Acepta el formato ERP de la sección 1. Toma el escenario y el período de la cabecera, no del nombre del archivo. Si un archivo falla, no se cambia ningún dato.
