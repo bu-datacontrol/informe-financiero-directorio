@@ -92,6 +92,8 @@ La tolerancia de ±5 CLP en las cuadraturas se debe a que cada cuenta del CSV vi
 
 **Conciliación con el ERP.** El flujo que calcula el tablero desde el Balance coincide línea por línea con el que informa el ERP y usa el PDF. Los intereses van en la cuenta 632000 del flujo, dentro del financiamiento.
 
+**Semáforo de KPI PPTO.** Verde si llega al 100 % del presupuesto; amarillo si queda bajo el 100 %, pero sobre el umbral elegido (95 % por defecto); rojo si queda bajo el umbral. En costos y gastos la lectura se invierte.
+
 **Insights.** Comparan los últimos 3 meses, o solo el mes, contra el presupuesto y, si falta, contra el año anterior. La diferencia de EBITDA se separa en volumen de venta, costo variable sobre venta, costos fijos de producción y gastos operacionales. Las partes suman la diferencia total. Los impactos son estimaciones antes de impuesto.
 
 **Insights en el PDF.** `insights.py` aplica las mismas reglas, con ventana de 3 meses. Una regla que cambie en `plantilla_tablero.html` debe cambiar también ahí.
