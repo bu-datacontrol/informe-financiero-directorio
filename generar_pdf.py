@@ -9,14 +9,14 @@ Genera el informe ejecutivo en PDF para el Directorio a partir de
 Contenido
 ---------
 1. Portada con identificación del informe.
-2. Resumen ejecutivo: KPIs, resumen por estado financiero y alertas.
+2. Resumen ejecutivo: KPIs, alertas, insights con recomendación y puente de EBITDA.
 3. Tres secciones de comparación (Real vs Presupuesto, vs mes anterior,
    vs mismo mes del año anterior), cada una con sus KPIs, top de
    desviaciones y alertas.
 4. Anexo con TODAS las cuentas de EERR, Balance y Flujo de Caja.
 
-El PDF se escribe en disco y, además, `generar_html.py` reutiliza
-`construir_pdf()` para incrustarlo en el botón "Descargar PDF".
+El PDF se escribe en disco; `generar_html.py` reutiliza `construir_pdf()` y el
+tablero enlaza el del mes seleccionado.
 
 Uso
 ---
@@ -77,24 +77,26 @@ BASE_DIR = Path(__file__).resolve().parent
 DATOS_DEFECTO = BASE_DIR / "EEFF" / "datos_procesados.json"
 
 # ---------------------------------------------------------------------------
-# Paleta (misma del dashboard, ajustada para impresión)
+# Paleta (la del tablero, sobre fondo blanco para que se pueda imprimir)
 # ---------------------------------------------------------------------------
 
-NAVY = colors.HexColor("#1B2A41")
-NAVY_CLARO = colors.HexColor("#24374D")
-TURQUESA = colors.HexColor("#2F4858")
-TURQUESA_CLARO = colors.HexColor("#EEF1F4")
-PURPURA = colors.HexColor("#A8894F")
-ROJO = colors.HexColor("#9B4A3F")
-VERDE = colors.HexColor("#4F6F52")
-GRIS = colors.HexColor("#6E747C")
-GRIS_CLARO = colors.HexColor("#E1E4E8")
-GRIS_FONDO = colors.HexColor("#F7F8F9")
-NEGRO = colors.HexColor("#2A2F36")
+NAVY = colors.HexColor("#0D1430")
+NAVY_CLARO = colors.HexColor("#1B2A5C")
+TURQUESA = colors.HexColor("#0E8FAC")
+TURQUESA_CLARO = colors.HexColor("#E6F5F9")
+PURPURA = colors.HexColor("#C046D6")
+ROJO = colors.HexColor("#C2304A")
+VERDE = colors.HexColor("#15803D")
+GRIS = colors.HexColor("#5B6785")
+GRIS_CLARO = colors.HexColor("#DCE3EF")
+GRIS_FONDO = colors.HexColor("#F6F8FC")
+NEGRO = colors.HexColor("#1A2238")
 BLANCO = colors.white
-AMBAR = colors.HexColor("#A8894F")
-AMARILLO = colors.HexColor("#B8860B")
-MARGEN = colors.HexColor("#2E6F6A")
+CIAN = colors.HexColor("#14B0D0")
+CIAN_CLARO = colors.HexColor("#4FE3FB")
+AMBAR = colors.HexColor("#B45309")
+AMARILLO = colors.HexColor("#8A6D00")
+MARGEN = colors.HexColor("#6A50E0")
 
 # ---------------------------------------------------------------------------
 # Fuentes
@@ -106,29 +108,32 @@ FUENTE_ITALIC = "Helvetica-Oblique"
 
 
 def registrar_fuentes() -> None:
-    """Registra Arial si está disponible; si no, deja Helvetica."""
+    """Registra Arial (Windows) o Liberation Sans (Linux); si no, deja Helvetica."""
     global FUENTE, FUENTE_BOLD, FUENTE_ITALIC
-    candidatos = {
-        "Arial": Path(r"C:\Windows\Fonts\arial.ttf"),
-        "Arial-Bold": Path(r"C:\Windows\Fonts\arialbd.ttf"),
-        "Arial-Italic": Path(r"C:\Windows\Fonts\ariali.ttf"),
-    }
-    if not all(ruta.is_file() for ruta in candidatos.values()):
-        return
-    try:
-        for nombre, ruta in candidatos.items():
-            pdfmetrics.registerFont(TTFont(nombre, str(ruta)))
-        from reportlab.lib.fonts import addMapping
+    windows = Path(r"C:\Windows\Fonts")
+    linux = Path("/usr/share/fonts/truetype/liberation")
+    familias = (
+        (windows / "arial.ttf", windows / "arialbd.ttf", windows / "ariali.ttf"),
+        (linux / "LiberationSans-Regular.ttf", linux / "LiberationSans-Bold.ttf",
+         linux / "LiberationSans-Italic.ttf"),
+    )
+    for rutas in familias:
+        if not all(ruta.is_file() for ruta in rutas):
+            continue
+        try:
+            from reportlab.lib.fonts import addMapping
 
-        addMapping("Arial", 0, 0, "Arial")
-        addMapping("Arial", 1, 0, "Arial-Bold")
-        addMapping("Arial", 0, 1, "Arial-Italic")
-        addMapping("Arial", 1, 1, "Arial-Bold")
-        FUENTE = "Arial"
-        FUENTE_BOLD = "Arial-Bold"
-        FUENTE_ITALIC = "Arial-Italic"
-    except Exception:  # pragma: no cover - si la fuente falla, Helvetica
-        pass
+            nombres = ("Informe", "Informe-Bold", "Informe-Italic")
+            for nombre, ruta in zip(nombres, rutas):
+                pdfmetrics.registerFont(TTFont(nombre, str(ruta)))
+            addMapping("Informe", 0, 0, "Informe")
+            addMapping("Informe", 1, 0, "Informe-Bold")
+            addMapping("Informe", 0, 1, "Informe-Italic")
+            addMapping("Informe", 1, 1, "Informe-Bold")
+            FUENTE, FUENTE_BOLD, FUENTE_ITALIC = nombres
+            return
+        except Exception:  # pragma: no cover - si la fuente falla, se prueba la siguiente
+            continue
 
 
 # ---------------------------------------------------------------------------
@@ -176,7 +181,19 @@ def _estilos() -> Dict[str, ParagraphStyle]:
                                          textColor=BLANCO),
         "portada_empresa": ParagraphStyle("portada_empresa", parent=base, fontSize=13,
                                           leading=17, fontName=FUENTE_BOLD,
-                                          textColor=TURQUESA),
+                                          textColor=CIAN_CLARO),
+        "portada_kicker": ParagraphStyle("portada_kicker", parent=base, fontSize=8,
+                                         leading=11, fontName=FUENTE_BOLD,
+                                         textColor=colors.HexColor("#B9C6DF")),
+        "insight_titulo": ParagraphStyle("insight_titulo", parent=base, fontSize=10,
+                                         leading=13, fontName=FUENTE_BOLD, textColor=NAVY),
+        "insight_valor": ParagraphStyle("insight_valor", parent=base, fontSize=13,
+                                        leading=16, fontName=FUENTE_BOLD,
+                                        textColor=NAVY, alignment=TA_RIGHT),
+        "insight_unidad": ParagraphStyle("insight_unidad", parent=base, fontSize=7.2,
+                                         leading=9, textColor=GRIS, alignment=TA_RIGHT),
+        "insight_num": ParagraphStyle("insight_num", parent=base, fontSize=10, leading=13,
+                                      fontName=FUENTE_BOLD, textColor=TURQUESA),
         "portada_sub": ParagraphStyle("portada_sub", parent=base, fontSize=11,
                                       leading=15, textColor=colors.HexColor("#D7DBE6")),
         "portada_periodo": ParagraphStyle("portada_periodo", parent=base, fontSize=16,
@@ -338,7 +355,7 @@ def tabla_top_desviaciones(comparacion: Dict[str, Any],
             _num_variacion(linea["variacion_pct"], estilos["celda_der"],
                            linea.get("favorable")),
         ])
-    tabla = Table(filas, colWidths=[62 * mm, 36 * mm, 36 * mm, 30 * mm, 21 * mm],
+    tabla = Table(filas, colWidths=[57 * mm, 36 * mm, 36 * mm, 30 * mm, 21 * mm],
                   repeatRows=1)
     tabla.setStyle(_tabla_estilo([0]))
     return tabla
@@ -417,7 +434,7 @@ def _portada(datos: Dict[str, Any], vista: Dict[str, Any],
         [[[
             Paragraph(escape(empresa), estilos["portada_empresa"]),
             Spacer(1, 10),
-            Paragraph("INFORME FINANCIERO DE GESTIÓN", estilos["kicker"]),
+            Paragraph("INFORME FINANCIERO DE GESTIÓN", estilos["portada_kicker"]),
             Spacer(1, 6),
             Paragraph("Resultados y análisis para el Directorio", estilos["portada_titulo"]),
             Spacer(1, 12),
@@ -434,7 +451,7 @@ def _portada(datos: Dict[str, Any], vista: Dict[str, Any],
         ("TOPPADDING", (0, 0), (-1, -1), 22),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 22),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("LINEBELOW", (0, 0), (-1, -1), 1.2, PURPURA),
+        ("LINEBELOW", (0, 0), (-1, -1), 3, CIAN),
     ]))
 
     ficha = Table([
@@ -466,7 +483,7 @@ def _portada(datos: Dict[str, Any], vista: Dict[str, Any],
 
     contenido = [
         Paragraph("Contenido", estilos["h3"]),
-        Paragraph("1. Resumen ejecutivo", estilos["cuerpo"]),
+        Paragraph("1. Resumen ejecutivo, insights y recomendaciones", estilos["cuerpo"]),
         Paragraph("2. Real vs Presupuesto", estilos["cuerpo"]),
         Paragraph("3. Mes actual vs mes anterior", estilos["cuerpo"]),
         Paragraph("4. Mes actual vs mismo mes del año anterior", estilos["cuerpo"]),
@@ -632,25 +649,25 @@ def _grafico_ventas(datos: Dict[str, Any], comparacion: Dict[str, Any],
         centro = izquierda + paso * (indice + 0.5)
         if fila["seleccionado"]:
             dibujo.add(Rect(centro - paso * 0.46, base - 6, paso * 0.92, area + 10,
-                            fillColor=colors.Color(0.659, 0.537, 0.310, alpha=0.10),
+                            fillColor=colors.Color(0.078, 0.690, 0.816, alpha=0.10),
                             strokeColor=None))
         if fila["actual"]:
             alto_actual = area * fila["actual"] / maximo
             dibujo.add(Rect(centro - ancho_barra - 1, base, ancho_barra,
-                            alto_actual, fillColor=TURQUESA, strokeColor=None))
+                            alto_actual, fillColor=CIAN, strokeColor=None))
             dibujo.add(String(centro - ancho_barra / 2 - 1, base + alto_actual + 2,
-                              _fmt_millones(fila["actual"]), fontSize=5.2,
-                              fillColor=VERDE, textAnchor="middle"))
+                              _fmt_millones(fila["actual"]), fontSize=5.2, fontName=FUENTE,
+                              fillColor=TURQUESA, textAnchor="middle"))
         if fila["comparativo"]:
             alto_comp = area * fila["comparativo"] / maximo
             dibujo.add(Rect(centro + 1, base, ancho_barra, alto_comp,
-                            fillColor=colors.Color(0.659, 0.537, 0.310, alpha=0.85),
+                            fillColor=PURPURA,
                             strokeColor=None))
             dibujo.add(String(centro + ancho_barra / 2 + 1, base + alto_comp + 2,
-                              _fmt_millones(fila["comparativo"]), fontSize=5.2,
+                              _fmt_millones(fila["comparativo"]), fontSize=5.2, fontName=FUENTE,
                               fillColor=PURPURA, textAnchor="middle"))
         dibujo.add(String(centro, base - 12, fila["etiqueta"],
-                          fontSize=7, fillColor=GRIS, textAnchor="middle"))
+                          fontSize=7, fontName=FUENTE, fillColor=GRIS, textAnchor="middle"))
 
     margenes_puntos: List[Tuple[float, float, float]] = []
     for indice, fila in enumerate(filas):
@@ -671,20 +688,108 @@ def _grafico_ventas(datos: Dict[str, Any], comparacion: Dict[str, Any],
         dibujo.add(Rect(centro - 4.6, y + 3.2, 9.2, 6.6,
                         fillColor=BLANCO, strokeColor=None))
         dibujo.add(String(centro, y + 4.8, _fmt_millones(margen),
-                          fontSize=5.2, fillColor=MARGEN, textAnchor="middle"))
+                          fontSize=5.2, fontName=FUENTE, fillColor=MARGEN, textAnchor="middle"))
 
     titulo = Paragraph(
         f"Ventas {comparacion['periodo_actual'][:4]} · Real vs {escape(nombre)}",
         estilos["h3"],
     )
     leyenda = Paragraph(
-        f'<font color="{_hex(TURQUESA)}">■</font> Real&nbsp;&nbsp;&nbsp;'
+        f'<font color="{_hex(CIAN)}">■</font> Real&nbsp;&nbsp;&nbsp;'
         f'<font color="{_hex(PURPURA)}">■</font> {escape(nombre)}'
         f'&nbsp;&nbsp;&nbsp;<font color="{_hex(MARGEN)}">■</font> Margen contribución real'
         f'&nbsp;&nbsp;&nbsp;<font size="6" color="{_hex(GRIS)}">montos en millones de CLP</font>',
         estilos["nota"],
     )
     return [KeepTogether([titulo, leyenda, dibujo])]
+
+
+def _grafico_puente(puente: List[Dict[str, Any]], alto: float = 150) -> Drawing:
+    """Cascada: del EBITDA de referencia al EBITDA real."""
+    ancho, base = 180 * mm, 30
+    pasos, acumulado = [], 0.0
+    for paso in puente:
+        desde, hasta = (0.0, paso["v"]) if paso["total"] else (acumulado, acumulado + paso["v"])
+        pasos.append((paso, desde, hasta))
+        acumulado = hasta
+    maximo = max(max(d, h) for _, d, h in pasos)
+    minimo = min(0.0, min(min(d, h) for _, d, h in pasos))
+    escala = (alto - base - 18) / ((maximo - minimo) or 1.0)
+    paso_x = ancho / len(pasos)
+    barra = 40
+
+    def y(valor: float) -> float:
+        return base + (valor - minimo) * escala
+
+    dibujo = Drawing(ancho, alto)
+    dibujo.add(Line(0, y(0), ancho, y(0), strokeColor=GRIS_CLARO))
+    for indice, (paso, desde, hasta) in enumerate(pasos):
+        x = paso_x * indice + (paso_x - barra) / 2
+        color = CIAN if paso["total"] else (MARGEN if hasta >= desde else PURPURA)
+        dibujo.add(Rect(x, min(y(desde), y(hasta)), barra, max(1.2, abs(y(hasta) - y(desde))),
+                        fillColor=color, strokeColor=None))
+        if indice < len(pasos) - 1:
+            dibujo.add(Line(x + barra, y(hasta), x + paso_x, y(hasta),
+                            strokeColor=GRIS, strokeWidth=0.4))
+        millones = (hasta if paso["total"] else hasta - desde) / 1e6
+        texto = miles(abs(millones), 1)
+        signo = "" if paso["total"] or texto == "0,0" else ("+" if millones > 0 else "\u2212")
+        dibujo.add(String(x + barra / 2, max(y(desde), y(hasta)) + 4, signo + texto,
+                          fontSize=7.5, fontName=FUENTE_BOLD, fillColor=NEGRO, textAnchor="middle"))
+        dibujo.add(String(x + barra / 2, 12, paso["n"], fontSize=7, fontName=FUENTE,
+                          fillColor=GRIS, textAnchor="middle"))
+    return dibujo
+
+
+def _insights(analisis: Dict[str, Any], estilos: Dict[str, ParagraphStyle]) -> List[Any]:
+    """Conclusiones con su impacto y recomendación, y el puente de EBITDA."""
+    meses = analisis["meses"]
+    ventana = (etiqueta_corta(meses[-1]) if len(meses) == 1
+               else f"{etiqueta_corta(meses[0])} a {etiqueta_corta(meses[-1])}")
+    contra = f" contra {analisis['referencia']}" if analisis["referencia"] else ""
+    titulo = [
+        Paragraph("Insights y recomendaciones", estilos["h2"]),
+        Paragraph(f"Período {ventana}{contra}. Ordenados por su impacto en 12 meses. "
+                  "Los impactos son estimaciones antes de impuesto y no se deben sumar.",
+                  estilos["nota"]),
+        Spacer(1, 6),
+    ]
+    if not analisis["insights"]:
+        return titulo + [Paragraph("Ninguna regla superó su umbral en este período.",
+                                   estilos["cuerpo"])]
+    elementos: List[Any] = []
+    for numero, item in enumerate(analisis["insights"], start=1):
+        tarjeta = Table([[
+            Paragraph(str(numero), estilos["insight_num"]),
+            [Paragraph(escape(item["titulo"]), estilos["insight_titulo"]),
+             Spacer(1, 2),
+             Paragraph(item["evidencia"], estilos["cuerpo"]),
+             Spacer(1, 3),
+             Paragraph(f"<b>Recomendación:</b> {escape(item['recomendacion'])}", estilos["cuerpo"])],
+            [Paragraph(escape(item["valor"]), estilos["insight_valor"]),
+             Paragraph(escape(item["unidad"]), estilos["insight_unidad"])],
+        ]], colWidths=[8 * mm, 134 * mm, 38 * mm])
+        tarjeta.setStyle(TableStyle([
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("BACKGROUND", (0, 0), (-1, -1), GRIS_FONDO),
+            ("LINEBEFORE", (0, 0), (0, -1), 2.4, CIAN),
+            ("TOPPADDING", (0, 0), (-1, -1), 7),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+            ("LEFTPADDING", (0, 0), (-1, -1), 7),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 7),
+        ]))
+        bloque: List[Any] = [tarjeta, Spacer(1, 6)]
+        elementos.append(KeepTogether(titulo + bloque if numero == 1 else bloque))
+    if analisis["puente"]:
+        referencia = analisis["referencia"]
+        elementos.append(KeepTogether([
+            Paragraph(f"Por qué el EBITDA difiere de{'l' + referencia[2:] if referencia.startswith('el ') else ' ' + referencia}",
+                      estilos["h3"]),
+            Paragraph(f"Acumulado {ventana}, en millones de pesos.", estilos["nota"]),
+            # Con 3 o más insights se achica para que quepa en la misma página.
+            _grafico_puente(analisis["puente"], 150 if len(analisis["insights"]) < 3 else 112),
+        ]))
+    return elementos
 
 
 def _seccion_comparacion(numero: int, comparacion: Dict[str, Any],
@@ -836,8 +941,12 @@ class LienzoNumerado(canvas.Canvas):
 # Construcción
 # ---------------------------------------------------------------------------
 
-def construir_pdf(datos: Dict[str, Any], periodo: Optional[str] = None) -> bytes:
-    """Devuelve el PDF del informe ejecutivo de un período como bytes."""
+def construir_pdf(datos: Dict[str, Any], periodo: Optional[str] = None,
+                  analisis: Optional[Dict[str, Any]] = None) -> bytes:
+    """Devuelve el PDF del informe ejecutivo de un período como bytes.
+
+    `analisis` es la salida de `insights.analizar()`; sin ella se omite esa sección.
+    """
     registrar_fuentes()
     estilos = _estilos()
 
@@ -855,6 +964,9 @@ def construir_pdf(datos: Dict[str, Any], periodo: Optional[str] = None) -> bytes
     story.extend(_portada(datos, vista, estilos))
     story.append(PageBreak())
     story.extend(_resumen_ejecutivo(datos, vista, estilos))
+    if analisis:
+        story.extend(_insights(analisis, estilos))
+        story.append(PageBreak())
 
     orden = ("real_vs_presupuesto", "mes_actual_vs_anterior",
              "mes_actual_vs_ano_anterior")
@@ -926,10 +1038,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     carpeta = (argumentos.carpeta_salida or (BASE_DIR / "informes")).expanduser().resolve()
     carpeta.mkdir(parents=True, exist_ok=True)
 
+    from generar_html import leer_cuentas
+    from insights import analizar
+
+    incrustado = leer_cuentas(datos_ruta.parent, list(meta.get("periodos_disponibles") or []))
     total_paginas = 0
     total_bytes = 0
     for periodo in periodos:
-        pdf = construir_pdf(datos, periodo)
+        pdf = construir_pdf(datos, periodo, analizar(incrustado, periodo))
         salida = carpeta / f"informe_directorio_{periodo}.pdf"
         salida.write_bytes(pdf)
         total_paginas += _contar_paginas(pdf)

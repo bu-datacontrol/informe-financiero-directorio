@@ -90,4 +90,6 @@ La tolerancia de ±5 CLP en las cuadraturas se debe a que cada cuenta del CSV vi
 
 **Insights.** Comparan los últimos 3 meses, o solo el mes, contra el presupuesto y, si falta, contra el año anterior. La diferencia de EBITDA se separa en volumen de venta, costo variable sobre venta, costos fijos de producción y gastos operacionales. Las partes suman la diferencia total. Los impactos son estimaciones antes de impuesto.
 
+**Insights en el PDF.** `insights.py` aplica las mismas reglas, con ventana de 3 meses. Una regla que cambie en `plantilla_tablero.html` debe cambiar también ahí.
+
 **Carga de archivos.** Acepta el formato ERP de la sección 1. Toma el escenario y el período de la cabecera, no del nombre del archivo. Si un archivo falla, no se cambia ningún dato.

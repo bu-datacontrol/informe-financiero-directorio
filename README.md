@@ -33,7 +33,7 @@ EEFF/*.csv  →  validación y KPIs  →  QC  →  HTML + PDF  →  QC final
 | **KPI LY** | ¿Se está mejor que el año anterior? |
 | **FLUJO DE CAJA** | ¿Qué movió la caja? Método indirecto desde el NOPAT, conciliado con el Balance |
 | **INSIGHTS** | ¿Qué pasa, cuánto cuesta y qué se recomienda? Ordenado por impacto |
-| **PDF de gerencia** | Informe de 7 páginas por período, descargable desde el tablero |
+| **PDF de gerencia** | Informe por período con insights, recomendaciones y anexo de cuentas, descargable desde el tablero |
 
 **Se actualiza en vivo:** al subir un CSV nuevo, el navegador lo valida y recalcula las 9 hojas. Los archivos no se envían a ninguna parte.
 
@@ -57,7 +57,6 @@ EEFF/*.csv  →  validación y KPIs  →  QC  →  HTML + PDF  →  QC final
 - **El capital de trabajo explica el flujo libre.** El presupuesto suponía liberar $11,4 MM entre cuentas por cobrar e inventario. En la realidad se consumieron $7,3 MM, una diferencia de $18,7 MM, mayor que toda la brecha del flujo libre ($17,5 MM).
 - **La brecha de caja se acumula hace 24 meses.** El flujo operacional quedó bajo el presupuesto en 18 de los 24 meses: la caja partió $2,5 MM bajo el plan en oct-2024 y llega a $140,8 MM bajo él en sep-2026. Es un problema estructural, no del mes.
 - **La liquidez no está en riesgo.** La razón corriente es 8,1x. Lo que se pierde es rentabilidad del capital, no solvencia.
-
 - **Hay caja sin destino definido.** Los $942,7 MM equivalen a 2,5 meses de venta y superan toda la deuda financiera ($160,3 MM, más $12 MM de arrendamientos). El Directorio debería fijar una caja mínima y decidir el uso del excedente.
 
 ![Flujo de caja](docs/img/06_flujo_caja.png)
@@ -132,6 +131,7 @@ El agente orquesta, pero el cálculo es Python determinista y auditable. La IA n
 ├── generar_html.py            # incrusta las cuentas en el tablero y genera los PDF
 ├── plantilla_tablero.html     # interfaz y cálculos del tablero
 ├── generar_pdf.py             # PDF de gerencia (ReportLab)
+├── insights.py                # reglas de conclusiones y recomendaciones para el PDF
 ├── comun.py                   # formato es-CL compartido
 ├── agente/                    # skill del agente + script de QC
 ├── EEFF/                      # 48 CSV sintéticos (24 meses × Real/Presupuesto)

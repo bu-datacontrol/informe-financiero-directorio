@@ -46,7 +46,7 @@ Todos los comandos se ejecutan desde la raíz del proyecto (la carpeta que conti
 - Si el REAL o el PRESUPUESTO del `PERIODO` falta o está vacío, el paso 1 falla: aborta sin escribir JSON ni HTML. Nunca imputes ni inventes datos.
 - No ejecutes `generar_html.py` si el QC del JSON no da exit 0; `meta.periodo_actual` distinto del `PERIODO` ⇒ aborta.
 - Si faltan los comparativos −1 mes o −12 meses, sigue solo con lo disponible: la pestaña afectada muestra "Sin datos" y tú lo reportas. No fabriques comparativos.
-- Nunca edites `EEFF/*.csv`, `procesar_datos.py`, `generar_html.py`, `plantilla_tablero.html`, `generar_pdf.py` ni `comun.py`; solo ejecuta scripts y escribe/mueve sus salidas.
+- Nunca edites `EEFF/*.csv`, `procesar_datos.py`, `generar_html.py`, `plantilla_tablero.html`, `generar_pdf.py`, `insights.py` ni `comun.py`; solo ejecuta scripts y escribe/mueve sus salidas.
 - Entrega solo si el QC final da exit 0 e `informes/` contiene `informes/informe_final.html` más un `informe_directorio_YYYY-MM.pdf` por período. Si algo falla, reporta sin presentar un informe parcial.
 
 ## Recursos

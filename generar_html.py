@@ -121,12 +121,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     if not argumentos.sin_pdf:
         try:
             from generar_pdf import construir_pdf
+            from insights import analizar
 
             carpeta_pdf = salida.parent / "informes"
             carpeta_pdf.mkdir(parents=True, exist_ok=True)
             for periodo in periodos:
                 (carpeta_pdf / f"informe_directorio_{periodo}.pdf").write_bytes(
-                    construir_pdf(datos, periodo)
+                    construir_pdf(datos, periodo, analizar(incrustado, periodo))
                 )
         except Exception as error:  # pragma: no cover
             print(f"[ERROR] No se pudieron generar los PDF ({error}).", file=sys.stderr)
